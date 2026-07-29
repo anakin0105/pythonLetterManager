@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Сообщения - Сервис Рассылок{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Сообщения</h2>
+        <a href="{% url 'message_create' %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-plus-circle me-2"></i>Создать новое сообщение
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        {% for msg in message_list %}
+        <div class="col">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title text-white">{{ msg.subject }}</h5>
+                    <p class="card-text text-white">
+                        {{ msg.body|truncatechars:120 }}
+                    </p>
+                    <div class="d-flex justify-content-between text-small">
+                        <span class="badge bg-info">{{ msg.body|length }} символов</span>
+                        <span class="text-muted">{{ msg.created_at|date:"d.m.Y" }}</span>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 d-flex gap-2">
+                    <a href="{% url 'message_edit' msg.pk %}" class="btn btn-outline-light flex-grow-1 btn-sm">
+                        <i class="bi bi-pencil"></i> Редактировать
+                    </a>
+                    <a href="{% url 'message_delete' msg.pk %}" class="btn btn-outline-danger flex-grow-1 btn-sm">
+                        <i class="bi bi-trash"></i> Удалить
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-secondary text-center py-5">
+                Пока нет сообщений. Создайте первое!
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

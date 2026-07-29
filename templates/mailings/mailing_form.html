@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.pk %}Редактирование{% else %}Создание{% endif %} рассылки{% endblock %}
+
+{% block extra_css %}
+<style>
+    .recipients-box {
+        max-height: 360px;
+        overflow-y: auto;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 12px 16px;
+        background: #0f172a;
+    }
+    .recipients-box .form-check {
+        padding: 8px 0 8px 28px;
+        margin: 0;
+        border-bottom: 1px solid #1e2937;
+    }
+    .recipients-box .form-check:last-child {
+        border-bottom: none;
+    }
+    .recipients-box .form-check-input {
+        width: 18px;
+        height: 18px;
+        margin-top: 3px;
+        accent-color: #3b82f6;
+        cursor: pointer;
+    }
+    .recipients-box .form-check-label {
+        color: #f1f5f9 !important;
+        cursor: pointer;
+        font-size: 1rem;
+        padding-left: 6px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-transparent text-white">
+                    <h4 class="mb-0">
+                        {% if form.instance.pk %}
+                            Редактировать рассылку
+                        {% else %}
+                            Создать новую рассылку
+                        {% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <strong>Исправьте ошибки:</strong>
+                        <ul class="mb-0 mt-2">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <h5 class="text-info mb-3">
+                                <i class="bi bi-clock me-2"></i>Когда можно отправлять
+                            </h5>
+                            <p class="text-white-50 small mb-3">
+                                Это «окно» для кнопки «Запустить».
+                                Пока сейчас между началом и концом — можно жать «Запустить».
+                                После окончания окно закроется (статус «Завершена»).
+                            </p>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-white">{{ form.start_time.label }} *</label>
+                                    {{ form.start_time }}
+                                    {% if form.start_time.errors %}
+                                        <div class="text-danger small mt-1">{{ form.start_time.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label text-white">{{ form.end_time.label }} *</label>
+                                    {{ form.end_time }}
+                                    {% if form.end_time.errors %}
+                                        <div class="text-danger small mt-1">{{ form.end_time.errors.0 }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <h5 class="text-info mb-3">
+                                <i class="bi bi-envelope me-2"></i>Какое письмо отправить
+                            </h5>
+                            <label class="form-label text-white">{{ form.message.label }} *</label>
+                            {{ form.message }}
+                            {% if form.message.errors %}
+                                <div class="text-danger small mt-1">{{ form.message.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <h5 class="text-info mb-3">
+                                <i class="bi bi-people me-2"></i>Кому отправить
+                            </h5>
+                            <label class="form-label text-white">{{ form.recipients.label }} *</label>
+
+                            <div class="recipients-box">
+                                {% for checkbox in form.recipients %}
+                                    <div class="form-check">
+                                        {{ checkbox.tag }}
+                                        <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                            {{ checkbox.choice_label }}
+                                        </label>
+                                    </div>
+                                {% empty %}
+                                    <p class="text-white-50 mb-0">Нет клиентов. Сначала добавьте их в разделе «Клиенты».</p>
+                                {% endfor %}
+                            </div>
+
+                            {% if form.recipients.errors %}
+                                <div class="text-danger small mt-1">{{ form.recipients.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text text-white-50 mt-2">
+                                Поставь галочки напротив нужных клиентов.
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-3 mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="bi bi-check-lg me-2"></i>Сохранить
+                            </button>
+                            <a href="{% url 'mailing_list' %}" class="btn btn-outline-light btn-lg px-5">Отмена</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
