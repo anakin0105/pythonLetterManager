@@ -6,70 +6,51 @@
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Сообщения</h2>
-        <a href="#" class="btn btn-primary btn-lg">
+        <a href="{% url 'message_create' %}" class="btn btn-primary btn-lg">
             <i class="bi bi-plus-circle me-2"></i>Создать новое сообщение
         </a>
     </div>
 
-    <!-- Поиск -->
-    <div class="mb-4">
-        <input type="text" class="form-control bg-dark text-light border-0 py-3" 
-               placeholder="Поиск по теме или содержимому...">
-    </div>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
 
-    <!-- Карточки сообщений -->
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-        
-        <!-- Пример карточки 1 -->
+        {% for msg in message_list %}
         <div class="col">
             <div class="card h-100">
                 <div class="card-body">
-                    <h5 class="card-title text-white">Приветственная рассылка — Весна 2026</h5>
+                    <h5 class="card-title text-white">{{ msg.subject }}</h5>
                     <p class="card-text text-white">
-                        Дорогие друзья! Рады сообщить вам о новых акциях и скидках...
+                        {{ msg.body|truncatechars:120 }}
                     </p>
                     <div class="d-flex justify-content-between text-small">
-                        <span class="badge bg-info">248 символов</span>
-                        <span class="text-muted">05.05.2026</span>
+                        <span class="badge bg-info">{{ msg.body|length }} символов</span>
+                        <span class="text-muted">{{ msg.created_at|date:"d.m.Y" }}</span>
                     </div>
                 </div>
                 <div class="card-footer bg-transparent border-0 d-flex gap-2">
-                    <a href="#" class="btn btn-outline-light flex-grow-1 btn-sm">
+                    <a href="{% url 'message_edit' msg.pk %}" class="btn btn-outline-light flex-grow-1 btn-sm">
                         <i class="bi bi-pencil"></i> Редактировать
                     </a>
-                    <button class="btn btn-outline-danger flex-grow-1 btn-sm">
+                    <a href="{% url 'message_delete' msg.pk %}" class="btn btn-outline-danger flex-grow-1 btn-sm">
                         <i class="bi bi-trash"></i> Удалить
-                    </button>
+                    </a>
                 </div>
             </div>
         </div>
-
-        <!-- Пример карточки 2 -->
-        <div class="col">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h5 class="card-title text-white">Скидки 30% на новый товар</h5>
-                    <p class="card-text text-white">
-                        Только до конца недели действуют специальные условия...
-                    </p>
-                    <div class="d-flex justify-content-between text-small">
-                        <span class="badge bg-info">312 символов</span>
-                        <span class="text-white">04.05.2026</span>
-                    </div>
-                </div>
-                <div class="card-footer bg-transparent border-0 d-flex gap-2">
-                    <a href="#" class="btn btn-outline-light flex-grow-1 btn-sm">
-                        <i class="bi bi-pencil"></i> Редактировать
-                    </a>
-                    <button class="btn btn-outline-danger flex-grow-1 btn-sm">
-                        <i class="bi bi-trash"></i> Удалить
-                    </button>
-                </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="alert alert-secondary text-center py-5">
+                Пока нет сообщений. Создайте первое!
             </div>
         </div>
-
-        <!-- Можно добавить ещё карточки -->
-
+        {% endfor %}
     </div>
 </div>
 {% endblock %}

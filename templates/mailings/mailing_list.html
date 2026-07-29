@@ -6,16 +6,26 @@
 <div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Рассылки</h2>
-        <a href="#" class="btn btn-primary btn-lg">
+        <a href="{% url 'mailing_create' %}" class="btn btn-primary btn-lg">
             <i class="bi bi-plus-circle me-2"></i>Создать новую рассылку
         </a>
     </div>
 
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
     <div class="card">
         <div class="card-body p-0">
-            <table class="table table-dark table-hover align-middle">
+            <table class="table table-dark table-hover align-middle mb-0">
                 <thead>
                     <tr>
+                        <th>#</th>
                         <th>Тема письма</th>
                         <th>Начало отправки</th>
                         <th>Окончание отправки</th>
@@ -25,31 +35,49 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <!-- Пример данных -->
+                    {% for mailing in mailings %}
                     <tr>
-                        <td>Приветственная акция — Весна 2026</td>
-                        <td>07.05.2026 10:00</td>
-                        <td>10.05.2026 23:59</td>
-                        <td><span class="badge bg-success">Запущена</span></td>
-                        <td>1240</td>
+                        <td>{{ mailing.pk }}</td>
+                        <td>{{ mailing.message.subject }}</td>
+                        <td>{{ mailing.start_time|date:"d.m.Y H:i" }}</td>
+                        <td>{{ mailing.end_time|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            {% if mailing.get_status == 'Запущена' %}
+                                <span class="badge bg-success">Запущена</span>
+                            {% elif mailing.get_status == 'Создана' %}
+                                <span class="badge bg-secondary">Создана</span>
+                            {% else %}
+                                <span class="badge bg-dark">Завершена</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ mailing.recipients_count }}</td>
                         <td class="text-end">
-                            <button class="btn btn-sm btn-success me-2">Запустить</button>
-                            <button class="btn btn-sm btn-outline-light me-2">Изменить</button>
-                            <button class="btn btn-sm btn-outline-danger">Удалить</button>
+                            {% if mailing.is_active %}
+                                <a href="{% url 'mailing_send' mailing.pk %}"
+                                   class="btn btn-sm btn-success me-1"
+                                   onclick="return confirm('Запустить отправку этой рассылки?')">
+                                    Запустить
+                                </a>
+                            {% else %}
+                                <button class="btn btn-sm btn-secondary me-1" disabled title="Не в окне отправки">
+                                    Запустить
+                                </button>
+                            {% endif %}
+                            <a href="{% url 'mailing_edit' mailing.pk %}" class="btn btn-sm btn-outline-light me-1">
+                                Изменить
+                            </a>
+                            <a href="{% url 'mailing_delete' mailing.pk %}" class="btn btn-sm btn-outline-danger">
+                                Удалить
+                            </a>
                         </td>
                     </tr>
+                    {% empty %}
                     <tr>
-                        <td>Скидки 30% на новую коллекцию</td>
-                        <td>12.05.2026 09:00</td>
-                        <td>15.05.2026 23:59</td>
-                        <td><span class="badge bg-secondary">Создана</span></td>
-                        <td>890</td>
-                        <td class="text-end">
-                            <button class="btn btn-sm btn-success me-2">Запустить</button>
-                            <button class="btn btn-sm btn-outline-light me-2">Изменить</button>
-                            <button class="btn btn-sm btn-outline-danger">Удалить</button>
+                        <td colspan="7" class="text-center py-4 text-white">
+                            Пока нет рассылок. Нажмите «Создать новую рассылку».
                         </td>
                     </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>

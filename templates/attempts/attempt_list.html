@@ -7,9 +7,18 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Попытки отправок</h2>
         <div>
-            <a href="#" class="btn btn-outline-light me-2">Все</a>
-            <a href="#" class="btn btn-success me-2">Успешно</a>
-            <a href="#" class="btn btn-danger">Не успешно</a>
+            <a href="{% url 'attempt_list' %}"
+               class="btn btn-outline-light me-2 {% if not request.GET.status %}active{% endif %}">
+                Все
+            </a>
+            <a href="?status=success"
+               class="btn btn-success me-2 {% if request.GET.status == 'success' %}active{% endif %}">
+                Успешно
+            </a>
+            <a href="?status=fail"
+               class="btn btn-danger {% if request.GET.status == 'fail' %}active{% endif %}">
+                Не успешно
+            </a>
         </div>
     </div>
 
@@ -20,34 +29,39 @@
                     <tr>
                         <th>Дата и время</th>
                         <th>Рассылка</th>
-                        <th>Получатель</th>
                         <th>Статус</th>
                         <th>Ответ сервера</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <!-- Пример данных -->
+                    {% for attempt in attempts %}
                     <tr>
-                        <td>06.05.2026 14:35</td>
-                        <td>Приветственная акция — Весна</td>
-                        <td>ivanov@example.com</td>
-                        <td><span class="badge bg-success">Успешно</span></td>
-                        <td class="text-white">Письмо отправлено успешно (250 OK)</td>
+                        <td>{{ attempt.attempt_time|date:"d.m.Y H:i:s" }}</td>
+                        <td>
+                            #{{ attempt.mailing.pk }}
+                            {% if attempt.mailing.message %}
+                                — {{ attempt.mailing.message.subject|truncatechars:40 }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if attempt.status == 'Успешно' %}
+                                <span class="badge bg-success">Успешно</span>
+                            {% else %}
+                                <span class="badge bg-danger">Не успешно</span>
+                            {% endif %}
+                        </td>
+                        <td class="{% if attempt.status == 'Не успешно' %}text-danger{% else %}text-white{% endif %}">
+                            {{ attempt.server_response|truncatechars:100|default:"—" }}
+                        </td>
                     </tr>
+                    {% empty %}
                     <tr>
-                        <td>06.05.2026 14:34</td>
-                        <td>Приветственная акция — Весна</td>
-                        <td>petrova@example.com</td>
-                        <td><span class="badge bg-danger">Не успешно</span></td>
-                        <td class="text-danger">550 Mailbox unavailable</td>
+                        <td colspan="4" class="text-center py-5 text-white-50">
+                            Пока нет попыток отправки.<br>
+                            <span class="small">Запустите рассылку кнопкой «Запустить» — здесь появятся результаты.</span>
+                        </td>
                     </tr>
-                    <tr>
-                        <td>06.05.2026 14:33</td>
-                        <td>Скидки на новый товар</td>
-                        <td>smirnov@example.com</td>
-                        <td><span class="badge bg-success">Успешно</span></td>
-                        <td class="text-white">250 OK</td>
-                    </tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>

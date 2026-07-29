@@ -1,10 +1,7 @@
-from django.contrib import admin
 from django.urls import path
-from django.views.generic import TemplateView
+from .views import HomeView, StatisticsView
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-
-    # Главная страница через шаблон
-    path('', TemplateView.as_view(template_name='core/home.html'), name='home'),
+    path('', HomeView.as_view(), name='home'),
+    path('statistics/', StatisticsView.as_view(), name='statistics'),
 ]
