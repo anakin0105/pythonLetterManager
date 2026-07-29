@@ -18,4 +18,7 @@ urlpatterns = [
 
     # Попытки
     path('attempts/', include('attempts.urls')),
+
+    #Пользователи
+    path('users/', include('users.urls')),
 ]

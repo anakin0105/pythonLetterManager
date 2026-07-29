@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Вход — Сервис Рассылок{% endblock %}
+{% block content %}
+<div class="container-fluid d-flex justify-content-center align-items-center" style="min-height:80vh;">
+    <div class="card p-4" style="max-width:420px; width:100%;">
+        <h2 class="text-white text-center mb-2">Вход</h2>
+        <p class="text-white-50 text-center mb-4">Введите email и пароль</p>
+        {% if form.errors %}
+        <div class="alert alert-danger">Неверный email или пароль.</div>
+        {% endif %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label text-white">Email</label>
+                {{ form.username }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-white">Пароль</label>
+                {{ form.password }}
+            </div>
+            <button type="submit" class="btn btn-primary w-100 btn-lg">Войти</button>
+        </form>
+        <div class="text-center mt-3 text-white-50">
+            <a href="{% url 'users:password_reset' %}">Забыли пароль?</a><br>
+            Нет аккаунта? <a href="{% url 'users:register' %}">Регистрация</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

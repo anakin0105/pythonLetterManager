@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Профиль — Сервис Рассылок{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-transparent text-white"><h4 class="mb-0">Мой профиль</h4></div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label text-white">Email</label>
+                            {{ form.email }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-white">Телефон</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-white">Аватар</label>
+                            {{ form.avatar }}
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg">Сохранить</button>
+                        <a href="{% url 'home' %}" class="btn btn-outline-light btn-lg ms-2">На главную</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

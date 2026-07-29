@@ -11,7 +11,11 @@ from django.views.generic import CreateView, UpdateView
 
 from .forms import UserRegisterForm, UserLoginForm, UserProfileForm
 from .models import User
-
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.views.generic import ListView
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect
+from django.contrib import messages
 
 class UserLoginView(LoginView):
     template_name = "users/login.html"
@@ -101,3 +105,46 @@ class UserPasswordResetConfirmView(PasswordResetConfirmView):
 
 class UserPasswordResetCompleteView(PasswordResetCompleteView):
     template_name = "users/password_reset_complete.html"
+class ManagerRequiredMixin(UserPassesTestMixin):
+    def test_func(self):
+        return self.request.user.is_authenticated and self.request.user.is_manager
+
+
+class UserListView(LoginRequiredMixin, ManagerRequiredMixin, ListView):
+    model = User
+    template_name = "users/user_list.html"
+    context_object_name = "users"
+    ordering = ["-date_joined"]
+    login_url = "users:login"
+
+
+@login_required
+def block_user(request, pk):
+    if not request.user.is_manager:
+        messages.error(request, "Недостаточно прав.")
+        return redirect("home")
+
+    user = get_object_or_404(User, pk=pk)
+    if user == request.user:
+        messages.error(request, "Нельзя заблокировать самого себя.")
+        return redirect("users:user_list")
+
+    user.is_blocked = True
+    user.is_active = False
+    user.save()
+    messages.success(request, f"Пользователь {user.email} заблокирован.")
+    return redirect("users:user_list")
+
+
+@login_required
+def unblock_user(request, pk):
+    if not request.user.is_manager:
+        messages.error(request, "Недостаточно прав.")
+        return redirect("home")
+
+    user = get_object_or_404(User, pk=pk)
+    user.is_blocked = False
+    user.is_active = True
+    user.save()
+    messages.success(request, f"Пользователь {user.email} разблокирован.")
+    return redirect("users:user_list")

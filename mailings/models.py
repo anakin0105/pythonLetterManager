@@ -2,6 +2,7 @@ from django.db import models
 from django.utils import timezone
 from clients.models import Client
 from messages_app.models import Message
+from django.conf import settings
 
 
 class Mailing(models.Model):
@@ -34,6 +35,14 @@ class Mailing(models.Model):
         Client,
         verbose_name="Получатели",
         related_name='mailings'
+    )
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="mailings",
+        verbose_name="Владелец",
+        null=True,
+        blank=True,
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -74,3 +83,8 @@ class Mailing(models.Model):
     @property
     def recipients_count(self):
         return self.recipients.count()
+
+    def disable(self):
+        """Отключение рассылки менеджером"""
+        self.status = self.STATUS_FINISHED
+        self.save(update_fields=["status", "updated_at"])

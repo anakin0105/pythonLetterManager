@@ -9,6 +9,9 @@ from .views import (
     UserPasswordResetDoneView,
     UserPasswordResetConfirmView,
     UserPasswordResetCompleteView,
+    UserListView,      # ← добавить
+    block_user,        # ← добавить
+    unblock_user,      # ← добавить
 )
 
 app_name = "users"
@@ -23,4 +26,9 @@ urlpatterns = [
     path("password_reset/done/", UserPasswordResetDoneView.as_view(), name="password_reset_done"),
     path("password_reset/<uidb64>/<token>/", UserPasswordResetConfirmView.as_view(), name="password_reset_confirm"),
     path("password_reset/complete/", UserPasswordResetCompleteView.as_view(), name="password_reset_complete"),
+
+    # ← эти три строки обязательно должны быть
+    path("list/", UserListView.as_view(), name="user_list"),
+    path("<int:pk>/block/", block_user, name="block_user"),
+    path("<int:pk>/unblock/", unblock_user, name="unblock_user"),
 ]
